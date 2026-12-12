@@ -1,0 +1,71 @@
+rightWall.visible=mode==='all';
+  frontWall.visible=mode==='all';
+
+  wallGroup.children.forEach(child=>{
+    if(
+      child===backWall||
+      child===leftWall||
+      child===rightWall||
+      child===frontWall
+    )return;
+
+    child.visible=
+      mode==='all'||
+      (mode==='back'&&child.position.z < -3.5);
+  });
+
+  floorGroup.visible=true;
+}
+
+document.getElementById('wallMode')
+  .addEventListener('change',e=>{
+    setWallMode(e.target.value);
+  });
+
+// ВОЗВРАТ КАМЕРЫ
+document.getElementById('resetView')
+  .addEventListener('click',()=>{
+    camera.position.copy(startPosition);
+    controls.target.set(0,1.4,0);
+    controls.update();
+  });
+
+setWallMode('all');
+
+// АНИМАЦИЯ
+const clock=new THREE.Clock();
+
+renderer.setAnimationLoop(()=>{
+  const t=clock.getElapsedTime();
+
+  // Вращение вентилятора
+  fanBlades.rotation.z=t*9;
+
+  // Переливание RGB
+  partyLights.forEach((light,i)=>{
+    const phase=t*1.7+i*Math.PI/2;
+    light.intensity=2.8+Math.sin(phase)*1.5;
+
+    light.color.setHSL(
+      (t*.12+i*.25)%1,
+      .95,
+      .58
+    );
+  });
+
+  controls.update();
+  renderer.render(scene,camera);
+});
+
+// ИЗМЕНЕНИЕ РАЗМЕРА ОКНА
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+document.getElementById('loading').style.display='none';
+
+</script>
+</body>
+</html>
